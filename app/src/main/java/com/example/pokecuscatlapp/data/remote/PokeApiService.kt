@@ -4,5 +4,5 @@ import retrofit2.http.GET
 
 interface PokeApiService {
     @GET("pokedex/2")
-    suspend fun getPokedex(): PokedexResponse
+    suspend fun getPokemonList(): PokedexResponse
 }

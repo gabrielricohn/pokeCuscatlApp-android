@@ -16,43 +16,38 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.pokecuscatlapp.ui.PokemonGrid
 import com.example.pokecuscatlapp.ui.list.PokemonListViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            PokeCuscatlAppTheme {
-                val viewModel: PokemonListViewModel = viewModel()
-                val pokemonList by viewModel.pokemonList.collectAsState()
-
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    PokemonList(
-                        pokemonList = pokemonList,
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            MaterialTheme {
+                PokemonScreen()
             }
         }
     }
 }
 
 @Composable
-fun PokemonList(pokemonList: List<PokemonEntry>, modifier: Modifier = Modifier) {
-    LazyColumn(modifier = modifier) {
-        items(pokemonList) { pokemon ->
-            PokemonItem(pokemon)
-        }
-    }
-}
+fun PokemonScreen(pokemonViewModel: PokemonListViewModel = viewModel()) {
+    val pokemonList by pokemonViewModel.pokemonList.collectAsState()
 
-@Composable
-fun PokemonItem(pokemon: PokemonEntry) {
-    Row(modifier = Modifier.padding(8.dp)) {
-        Text(text = "${pokemon.entry_number}. ${pokemon.pokemon_species.name}")
+    if (pokemonList.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            androidx.compose.material3.CircularProgressIndicator()
+        }
+    } else {
+        PokemonGrid(pokemonList)
     }
 }
